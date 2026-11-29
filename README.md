@@ -4,7 +4,7 @@ QA engineer with 4 years in industry, open to remote roles and contract work.
 
 This repository is the end-to-end UI testing part of my QA portfolio. Most automated UI suites click through the main path and confirm each page loads. That catches a broken button. It rarely catches the bug a customer reports in launch week, like an order that is canceled and fulfilled at the same time, or a login code that works twice. I write tests aimed at the spots where those bugs live. Two people acting at once. Security codes. Time zones and daylight saving. File imports. Screen readers, other languages and right-to-left layouts. How each page looks on a phone, a tablet and a desktop.
 
-To prove the method carries over, I pointed the same approach at four open-source products that have nothing in common. Medusa is an online store, Cal.com is a booking tool, Documenso handles e-signatures and Twenty is a CRM. Across more than 150 browser tests I found 30 product bugs confirmed in repeat runs. If your product has sign-in, checkout, scheduling or shared records, I can test it the same way.
+To prove the method carries over, I pointed the same approach at four open-source products that have nothing in common. Medusa is an online store, Cal.com is a booking tool, Documenso handles e-signatures and Twenty is a CRM. Across 184 browser test declarations in the end-to-end specs I wrote 32 known-defect tests (`test.fail`) that pin product bugs. If your product has sign-in, checkout, scheduling or shared records, I can test it the same way.
 
 ## What that looks like in practice
 
@@ -17,7 +17,7 @@ To prove the method carries over, I pointed the same approach at four open-sourc
 
 ## Why the numbers hold up
 
-Every test runs on GitHub's servers on each change and every night, against fresh copies of the products in pinned containers, never on my laptop. A bug only counts once repeat runs reproduce it, and its test is written to expect the failure, so if the bug ever stops showing up the build turns red and the count can't go stale.
+Every test runs on GitHub's servers on each change and every night, against fresh copies of the products in pinned containers, never on my laptop. A known defect is pinned as a test that expects the failure, so if the bug ever stops showing up the build turns red and the pinned count can't go stale.
 
 ## Next step
 
