@@ -13,10 +13,14 @@ export const PUBLISHED_HISTORY_PATH = "allure/history/history.jsonl";
 /** Larger than any history the report keeps (historyLimit 30); anything bigger is not trusted. */
 export const MAX_HISTORY_BYTES = 10 * 1024 * 1024;
 
-/** Pure. The URL of the published history for a Pages base URL (trailing slash optional). */
-export function publishedHistoryUrl(pagesUrl: string): string {
+/**
+ * Pure. The URL of the published history for a Pages base URL (trailing slash optional). `siteSubdir`
+ * is the directory the variant owns under the site root: "" for main, "nightly" for nightly.
+ */
+export function publishedHistoryUrl(pagesUrl: string, siteSubdir = ""): string {
   const base = pagesUrl.endsWith("/") ? pagesUrl : `${pagesUrl}/`;
-  return `${base}${PUBLISHED_HISTORY_PATH}`;
+  const subdir = siteSubdir === "" ? "" : `${siteSubdir.replace(/\/+$/u, "")}/`;
+  return `${base}${subdir}${PUBLISHED_HISTORY_PATH}`;
 }
 
 export type HistoryValidation =

@@ -10,6 +10,8 @@
  *   pushes at runtime (`test.info().annotations.push`). `allure-playwright` only sees static ones.
  */
 
+import { isPagesVariant, pipelineLabel } from "./pages-restore.js";
+
 export const ALLURE_RESULTS_DIR_ENV = "P1_ALLURE_RESULTS_DIR";
 export const DEFAULT_ALLURE_RESULTS_DIR = "allure-results";
 /** Written next to the results by the CLI; read by allurerc.mjs to build Allure known-issue rules. */
@@ -164,6 +166,8 @@ export interface RuntimeInfo {
   readonly projects: readonly string[];
   readonly commitSha?: string;
   readonly branch?: string;
+  /** Which pipeline produced the report: "main push" or "nightly" (see pipelineLabel). */
+  readonly pipeline?: string;
   readonly ci?: {
     readonly serverUrl: string;
     readonly repository: string;
@@ -686,6 +690,7 @@ export function environmentProperties(info: RuntimeInfo): string {
     ["OS.version", info.osVersion],
     ["Browsers", browsers.length === 0 ? undefined : browsers.join(", ")],
     ["Projects", info.projects.length === 0 ? undefined : info.projects.join(", ")],
+    ["Pipeline", info.pipeline],
     ["Git.commit", info.commitSha],
     ["Git.branch", info.branch],
     ["CI.run.url", info.ci === undefined ? undefined : runUrl(info.ci)],
@@ -730,10 +735,14 @@ export function executorInfo(info: RuntimeInfo): ExecutorInfo {
 export function runtimeInfoFromEnv(env: Readonly<Record<string, string | undefined>>): {
   readonly commitSha?: string;
   readonly branch?: string;
+  readonly pipeline?: string;
   readonly ci?: RuntimeInfo["ci"];
 } {
   const sha = env.GITHUB_SHA?.trim();
   const branch = env.GITHUB_REF_NAME?.trim();
+  // Only a known variant name is written; any other value is ignored rather than copied into the report.
+  const variant = env.P1_REPORT_VARIANT?.trim() ?? "";
+  const pipeline = isPagesVariant(variant) ? pipelineLabel(variant) : undefined;
   const serverUrl = env.GITHUB_SERVER_URL?.trim();
   const repository = env.GITHUB_REPOSITORY?.trim();
   const runId = env.GITHUB_RUN_ID?.trim();
@@ -741,6 +750,7 @@ export function runtimeInfoFromEnv(env: Readonly<Record<string, string | undefin
   return {
     ...(sha === undefined || sha === "" ? {} : { commitSha: sha }),
     ...(branch === undefined || branch === "" ? {} : { branch }),
+    ...(pipeline === undefined ? {} : { pipeline }),
     ...(serverUrl && repository && runId
       ? {
           ci: {

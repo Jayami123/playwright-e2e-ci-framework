@@ -14,7 +14,12 @@ const knownIssueRules = existsSync(KNOWN_ISSUE_RULES)
   ? JSON.parse(readFileSync(KNOWN_ISSUE_RULES, "utf8"))
   : [];
 
-const REPORT_NAME = "P1 E2E — Cal.com, Documenso, Twenty, Medusa";
+// P1_REPORT_VARIANT selects the nightly report (Chromium and Firefox, under nightly/ on Pages). Unset
+// or "main" keeps the push-to-main report name, so local runs are unchanged.
+const REPORT_NAME =
+  process.env.P1_REPORT_VARIANT?.trim() === "nightly"
+    ? "P1 E2E nightly — Chromium and Firefox"
+    : "P1 E2E — Cal.com, Documenso, Twenty, Medusa";
 const REPOSITORY_URL = "https://github.com/Jayami123/playwright-e2e-ci-framework";
 
 export default {

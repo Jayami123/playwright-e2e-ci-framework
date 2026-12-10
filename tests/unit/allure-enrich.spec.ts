@@ -611,6 +611,7 @@ test.describe("environment and executor", () => {
     expect(text).toContain("Projects=cal-chromium, unit, documenso-firefox\n");
     expect(text).toContain("Git.commit=abc123\n");
     expect(text).toContain("CI.run.url=https://github.com/owner/repo/actions/runs/42\n");
+    expect(text).not.toContain("Pipeline=");
     expect(escapeProperty("a=b:c#d\\e\nf")).toBe("a=b:c#d\\\\e\\nf");
   });
 
@@ -644,6 +645,25 @@ test.describe("environment and executor", () => {
       buildUrl: "https://github.com/owner/repo/actions/runs/42",
     });
   });
+
+  test("environment.properties names the pipeline for main and nightly", { tag: ["@unit"] }, () => {
+    const base = { nodeVersion: "v22", platform: "linux", projects: [] };
+    expect(environmentProperties({ ...base, pipeline: "main push" })).toContain(
+      "Pipeline=main push\n",
+    );
+    expect(environmentProperties({ ...base, pipeline: "nightly" })).toContain("Pipeline=nightly\n");
+  });
+
+  test(
+    "runtimeInfoFromEnv takes the pipeline only from a known variant",
+    { tag: ["@unit"] },
+    () => {
+      expect(runtimeInfoFromEnv({ P1_REPORT_VARIANT: "main" })).toEqual({ pipeline: "main push" });
+      expect(runtimeInfoFromEnv({ P1_REPORT_VARIANT: "nightly" })).toEqual({ pipeline: "nightly" });
+      expect(runtimeInfoFromEnv({ P1_REPORT_VARIANT: "Nightly; rm -rf" })).toEqual({});
+      expect(runtimeInfoFromEnv({})).toEqual({});
+    },
+  );
 
   test("runtimeInfoFromEnv reads only the GitHub variables it needs", { tag: ["@unit"] }, () => {
     const info = runtimeInfoFromEnv({

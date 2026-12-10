@@ -7,9 +7,12 @@ import {
 } from "../src/core/pages-report.js";
 
 /**
- * Prepares the site that is published to GitHub Pages, in place:
- * 1. removes Playwright traces and videos from the HTML report (as before);
- * 2. removes Google Tag Manager's gtag loader and inline init from every HTML file under allure/;
+ * Prepares the site that is published to GitHub Pages, in place. It is idempotent, so it can run over
+ * a restored site that was already prepared:
+ * 1. removes Playwright traces, trace directories, videos and zip files at any depth, so the nightly
+ *    report under nightly/ is scrubbed the same way as the root;
+ * 2. removes Google Tag Manager's gtag loader and inline init from every HTML file under allure/
+ *    (and under nightly/allure/);
  * 3. fails (exit 1) if anything in the whole site still carries analytics text, or a trace, video or
  *    zip file. Nothing is published when this fails.
  */
@@ -32,18 +35,28 @@ function sitePath(file: string): string {
   return path.relative(dir, file).split(path.sep).join("/");
 }
 
-fs.rmSync(path.join(dir, "trace"), { recursive: true, force: true });
-const files: string[] = [];
-walk(dir, files);
-for (const file of files) {
-  const inData = path.relative(dir, file).split(path.sep)[0] === "data";
-  if ((inData && file.endsWith(".zip")) || /\.(webm|mp4)$/i.test(file)) {
-    fs.rmSync(file, { force: true });
+// Trace directories go whole. Other forbidden files are removed one by one, and logged by name.
+function removeForbidden(target: string): void {
+  for (const entry of fs.readdirSync(target, { withFileTypes: true })) {
+    const full = path.join(target, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "trace") fs.rmSync(full, { recursive: true, force: true });
+      else removeForbidden(full);
+    } else {
+      const rel = sitePath(full);
+      const reason = forbiddenSitePathReason(rel);
+      if (reason !== undefined) {
+        fs.rmSync(full, { force: true });
+        console.log(`removed ${rel} (${reason})`);
+      }
+    }
   }
 }
+removeForbidden(dir);
 
-const allureDir = path.join(dir, "allure");
-if (fs.existsSync(allureDir)) {
+// Every Allure page, at the root (main) or under nightly/ (nightly).
+const allureDirs = [path.join(dir, "allure"), path.join(dir, "nightly", "allure")];
+for (const allureDir of allureDirs.filter((d) => fs.existsSync(d))) {
   const allureFiles: string[] = [];
   walk(allureDir, allureFiles);
   let stripped = 0;
