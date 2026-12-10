@@ -1,5 +1,7 @@
 # Medusa known product issues (Phase 4 batch 1)
 
+2026-12-10: P1 no longer runs `P1-MED-FW-X04` and `P1-MED-FW-X05`. The same two races are held in P6 as `P6-MED-RACE-008` (double cancel) and `P6-MED-RACE-009` (cancel vs fulfil), in [k6-load-concurrency-suite](https://github.com/Jayami123/k6-load-concurrency-suite): [med-race-008-double-cancel.spec.ts](https://github.com/Jayami123/k6-load-concurrency-suite/blob/main/tests/medusa/races/med-race-008-double-cancel.spec.ts) and [med-race-009-cancel-vs-fulfil.spec.ts](https://github.com/Jayami123/k6-load-concurrency-suite/blob/main/tests/medusa/races/med-race-009-cancel-vs-fulfil.spec.ts).
+
 Recorded for `P1-MED-FW-X04` and `P1-MED-FW-X05`. Playwright `test.fail()` runs after the working-path assertions and the evidence attach, immediately before the strict assertion. Medusa 2.21.2 (fork `f677db438f27294fc50e4c7c6612e71ff38eeff5`), reproduced locally on 2026-10-16 in the probe and again in two separate suite runs on the build branch with identical observed evidence.
 
 The race windows are small. If either bug stops reproducing on a runner, `test.fail` passes unexpectedly and the run is red; do not loosen the assertion.
@@ -24,7 +26,7 @@ The race windows are small. If either bug stops reproducing on a runner, `test.f
 
 ## Tests
 
-`tests/medusa/api/races.spec.ts`: each test creates its own order, asserts the working path, attaches `known-bug-evidence` JSON, calls `test.fail(true, <issue>)`, then asserts the strict contract.
+P1 no longer has a spec for these two races (removed 2026-12-10). The P6 suite holds them, as listed above. The batch 2 cases below are still in `tests/medusa/a11y/admin.a11y.spec.ts`.
 
 # Phase 4 batch 2 (accessibility and reflow)
 
