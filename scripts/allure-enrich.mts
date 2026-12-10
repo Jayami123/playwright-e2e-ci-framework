@@ -221,6 +221,7 @@ function main(): void {
     projects,
     ...(commitSha === undefined ? {} : { commitSha }),
     ...(branch === undefined ? {} : { branch }),
+    ...(env.pipeline === undefined ? {} : { pipeline: env.pipeline }),
     ...(env.ci === undefined ? {} : { ci: env.ci }),
   };
   fs.writeFileSync(path.join(resultsDir, "environment.properties"), environmentProperties(info));

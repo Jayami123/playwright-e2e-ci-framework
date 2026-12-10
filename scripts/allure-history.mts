@@ -6,26 +6,37 @@ import {
   publishedHistoryUrl,
   validateHistoryJsonl,
 } from "../src/core/allure-history.js";
+import { isPagesVariant, siteSubdirForVariant } from "../src/core/pages-restore.js";
 
 /**
  * Downloads the history that the last Pages deploy published, so this run's trends continue it.
  *
- * Usage: allure-history.mts fetch <destination-file>
- * Base URL: P1_PAGES_URL (default: the public Pages site).
+ * Usage: allure-history.mts fetch <destination-file> [--variant main|nightly]
+ * Base URL: P1_PAGES_URL (default: the public Pages site). Each variant has its own history under its
+ * own site directory (`allure/` for main, `nightly/allure/` for nightly), so the trends never mix.
  *
  * Never fails the deploy. A 404 (first deploy) is logged as a notice. Any other failure, and a
  * download that is not valid JSON Lines, is logged as a GitHub warning and leaves no file behind, so
  * generation starts an empty history.
  */
 
-const [command, target] = process.argv.slice(2);
-if (command !== "fetch" || target === undefined) {
-  console.error("usage: allure-history.mts fetch <destination-file>");
+const [command, target, flag, value] = process.argv.slice(2);
+const variant = flag === "--variant" ? (value ?? "") : "main";
+if (
+  command !== "fetch" ||
+  target === undefined ||
+  !isPagesVariant(variant) ||
+  (flag !== undefined && flag !== "--variant")
+) {
+  console.error("usage: allure-history.mts fetch <destination-file> [--variant main|nightly]");
   process.exit(2);
 }
 const destination: string = target;
 
-const url = publishedHistoryUrl(process.env.P1_PAGES_URL?.trim() || DEFAULT_PAGES_URL);
+const url = publishedHistoryUrl(
+  process.env.P1_PAGES_URL?.trim() || DEFAULT_PAGES_URL,
+  siteSubdirForVariant(variant),
+);
 
 function discard(reason: string): void {
   console.warn(`::warning title=Allure history::${reason}; the trend starts empty for this run`);
