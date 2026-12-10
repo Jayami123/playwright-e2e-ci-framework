@@ -66,9 +66,13 @@ async function openPerson(page: Page, rtlPerson: RtlPerson): Promise<void> {
   await expect(record.fieldsWidget).toBeVisible({ timeout: twentyTimeouts().page });
 }
 
-async function openSettings(page: Page): Promise<void> {
+async function openSettings(page: Page, language = "العربية"): Promise<void> {
   await new TwentySettingsExperiencePage(page).goto();
   await expect(page.getByRole("navigation").first()).toBeVisible({
+    timeout: twentyTimeouts().page,
+  });
+  // Mobile renders a navigation landmark before the settings content; wait for the language value.
+  await expect(new TwentySettingsExperiencePage(page).languagePicker(language)).toBeVisible({
     timeout: twentyTimeouts().page,
   });
 }
@@ -147,10 +151,10 @@ test.describe("Twenty Arabic RTL", () => {
           // Two full-page scans (40 to 100 s each with rescans) plus two loads: a named exception to the
           // project timeout (precedent: contrast.a11y.spec.ts).
           test.setTimeout(240_000);
-          const open = async (): Promise<void> => {
+          const open = async (language: string): Promise<void> => {
             if (target === "people") await openPeople(page, rtlPerson);
             else if (target === "person") await openPerson(page, rtlPerson);
-            else await openSettings(page);
+            else await openSettings(page, language);
           };
           const scan = async (): Promise<AxeReport> =>
             (
@@ -162,14 +166,14 @@ test.describe("Twenty Arabic RTL", () => {
             ).report;
 
           await setQaMemberPrefs(twentyQaMember, { locale: "en" });
-          await open();
+          await open("English");
           await expectDir(page, "ltr", "en");
           const english = await scan();
           await attachAxeReport(testInfo, `axe-${target}-en`, english);
 
           await setQaMemberPrefs(twentyQaMember, { locale: "ar-SA" });
           // open() is a full page.goto, so it already loads the new locale; no reload first.
-          await open();
+          await open("العربية");
           await expectDir(page, "rtl", "ar-SA");
           const arabic = await scan();
           await attachAxeReport(testInfo, `axe-${target}-ar`, arabic);
