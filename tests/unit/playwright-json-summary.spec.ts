@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   formatPlaywrightJobSummary,
   parsePlaywrightJsonReport,
+  resolvePlaywrightBlobReportFile,
   totalTestsInSummary,
 } from "../../src/core/playwright-json-summary.js";
 
@@ -156,6 +157,28 @@ test.describe("Playwright JSON job summary", () => {
     expect(summary.knownProductBugs).toEqual([]);
     expect(formatPlaywrightJobSummary(summary)).toContain(
       "Known product bugs still reproducing: none",
+    );
+  });
+});
+
+test.describe("Playwright blob report file name", () => {
+  test("names the zip after the job when P1_PW_REPORT_ID is set", { tag: ["@unit"] }, () => {
+    expect(resolvePlaywrightBlobReportFile({ P1_PW_REPORT_ID: "visual-cal" })).toBe(
+      "report-visual-cal.zip",
+    );
+    expect(resolvePlaywrightBlobReportFile({ P1_PW_REPORT_ID: "firefox" })).toBe(
+      "report-firefox.zip",
+    );
+  });
+
+  test("keeps Playwright's default when the job has no report id", { tag: ["@unit"] }, () => {
+    expect(resolvePlaywrightBlobReportFile({})).toBeUndefined();
+    expect(resolvePlaywrightBlobReportFile({ P1_PW_REPORT_ID: "   " })).toBeUndefined();
+  });
+
+  test("keeps the zip name a plain file name", { tag: ["@unit"] }, () => {
+    expect(resolvePlaywrightBlobReportFile({ P1_PW_REPORT_ID: " a/b c.d " })).toBe(
+      "report-a-b-c.d.zip",
     );
   });
 });

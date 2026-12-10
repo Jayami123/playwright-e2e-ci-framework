@@ -6,3 +6,6 @@ blob-report
 .auth
 package-lock.json
 *.log
+allure-results
+allure-report
+allure-history
