@@ -181,38 +181,38 @@ Out of scope:
 
 Finding ID to P1 test ID. Private-first rows are not mapped (ID only, section 2.4).
 
-| Finding ID         | P1 test ID                            | Draft file (planned)                |
-| ------------------ | ------------------------------------- | ----------------------------------- |
-| MED-F-03           | P1-MED-FW-X06                         | medusa-create-product-dialog-hidden |
-| MED-F-05           | P1-MED-FW-X07                         | medusa-order-menu-trigger-name      |
-| MED-F-06           | P1-MED-FW-X08                         | medusa-login-error-not-announced    |
-| MED-F-07           | P1-MED-FW-X13                         | medusa-order-reflow-320             |
-| CAL-VIS-004        | P1-CAL-VIS-004                        | cal-slots-500-silent                |
-| CAL-A11Y-001       | P1-CAL-A11Y-001                       | cal-slot-select-focus-lost          |
-| CAL-A11Y-002       | P1-CAL-A11Y-002                       | cal-timezone-focus-ring             |
-| CAL-A11Y-003       | P1-CAL-A11Y-003                       | cal-weekday-overlap-200             |
-| CAL-A11Y-006       | P1-CAL-A11Y-006                       | cal-dollar-prefix-names             |
-| CAL overlay switch | smoke a11y scan (allowlisted)         | cal-overlay-switch-name             |
-| P7-OBS-CAL-DST-002 | P1-CAL-DST-002                        | cal-fallback-0130-409               |
-| P7-OBS-CAL-DST-003 | P1-CAL-DST-003                        | cal-spring-forward-early-slots      |
-| P7-OBS-CAL-TZ-003  | P1-CAL-TZ-003                         | cal-kathmandu-slot-grid             |
-| DOC-VIS-X01        | P1-DOC-VIS-X01                        | doc-long-title-overflow             |
-| DOC-VIS-X03        | P1-DOC-VIS-X03                        | doc-pdf-request-no-timeout          |
-| DOC-VIS-X04        | P1-DOC-VIS-X04                        | doc-complete-clipped-zoom           |
-| DOC-VIS-004        | P1-DOC-VIS-004                        | doc-documents-contrast              |
-| DOC-VIS-X07        | P1-DOC-VIS-X07                        | doc-documents-axe-serious           |
-| TW-VIS-002         | P1-TW-VIS-002                         | tw-chip-clip-no-ellipsis            |
-| TW-VIS-004         | P1-TW-VIS-004                         | tw-error-shows-empty-state          |
-| TW-VIS-X01         | P1-TW-VIS-X01                         | tw-partial-data-discarded           |
-| TW-VIS-X02         | P1-TW-VIS-X02                         | tw-duplicate-error-toasts           |
-| TW-VIS-X05         | P1-TW-VIS-X05                         | tw-table-no-columnheaders           |
-| TW-I18N-001        | P1-TW-I18N-001                        | tw-german-header-truncated          |
-| TW-RT-002-F1       | P1-TW-RT-002                          | tw-created-row-missing-live         |
-| TW-CSV-X07         | P1-TW-CSV-X07                         | tw-import-submit-hidden             |
-| TW-CSV-F-01        | observation only (no test)            | tw-import-toast-exit-hidden         |
-| TW-2FA-X05         | P1-TW-2FA-X05                         | tw-2fa-code-field-name              |
-| TW-VIS-001         | P1-TW-VIS-001 (contrast, allowlisted) | tw-people-contrast                  |
-| TW-VIS-X06         | P1-TW-VIS-X06 (recorded)              | tw-people-record-axe-serious        |
+| Finding ID         | P1 test ID                            | Draft file (planned)                           |
+| ------------------ | ------------------------------------- | ---------------------------------------------- |
+| MED-F-03           | P1-MED-FW-X06                         | 2026-12-10-medusa-create-product-dialog-hidden |
+| MED-F-05           | P1-MED-FW-X07                         | 2026-12-10-medusa-order-menu-trigger-name      |
+| MED-F-06           | P1-MED-FW-X08                         | 2026-12-10-medusa-login-error-not-announced    |
+| MED-F-07           | P1-MED-FW-X13                         | 2026-12-10-medusa-order-reflow-320             |
+| CAL-VIS-004        | P1-CAL-VIS-004                        | 2026-12-10-cal-slots-500-silent                |
+| CAL-A11Y-001       | P1-CAL-A11Y-001                       | 2026-12-10-cal-slot-select-focus-lost          |
+| CAL-A11Y-002       | P1-CAL-A11Y-002                       | 2026-12-10-cal-timezone-focus-ring             |
+| CAL-A11Y-003       | P1-CAL-A11Y-003                       | 2026-12-10-cal-weekday-overlap-200             |
+| CAL-A11Y-006       | P1-CAL-A11Y-006                       | 2026-12-10-cal-dollar-prefix-names             |
+| CAL overlay switch | smoke a11y scan (allowlisted)         | 2026-12-10-cal-overlay-switch-name             |
+| P7-OBS-CAL-DST-002 | P1-CAL-DST-002                        | 2026-12-10-cal-fallback-0130-409               |
+| P7-OBS-CAL-DST-003 | P1-CAL-DST-003                        | 2026-12-10-cal-spring-forward-early-slots      |
+| P7-OBS-CAL-TZ-003  | P1-CAL-TZ-003                         | 2026-12-10-cal-kathmandu-slot-grid             |
+| DOC-VIS-X01        | P1-DOC-VIS-X01                        | 2026-12-10-doc-long-title-overflow             |
+| DOC-VIS-X03        | P1-DOC-VIS-X03                        | 2026-12-10-doc-pdf-request-no-timeout          |
+| DOC-VIS-X04        | P1-DOC-VIS-X04                        | 2026-12-10-doc-complete-clipped-zoom           |
+| DOC-VIS-004        | P1-DOC-VIS-004                        | 2026-12-10-doc-documents-contrast              |
+| DOC-VIS-X07        | P1-DOC-VIS-X07                        | 2026-12-10-doc-documents-axe-serious           |
+| TW-VIS-002         | P1-TW-VIS-002                         | 2026-12-10-tw-chip-clip-no-ellipsis            |
+| TW-VIS-004         | P1-TW-VIS-004                         | 2026-12-10-tw-error-shows-empty-state          |
+| TW-VIS-X01         | P1-TW-VIS-X01                         | 2026-12-10-tw-partial-data-discarded           |
+| TW-VIS-X02         | P1-TW-VIS-X02                         | 2026-12-10-tw-duplicate-error-toasts           |
+| TW-VIS-X05         | P1-TW-VIS-X05                         | 2026-12-10-tw-table-no-columnheaders           |
+| TW-I18N-001        | P1-TW-I18N-001                        | 2026-12-10-tw-german-header-truncated          |
+| TW-RT-002-F1       | P1-TW-RT-002                          | 2026-12-10-tw-created-row-missing-live         |
+| TW-CSV-X07         | P1-TW-CSV-X07                         | 2026-12-10-tw-import-submit-hidden             |
+| TW-CSV-F-01        | observation only (no test)            | 2026-12-10-tw-import-toast-exit-hidden         |
+| TW-2FA-X05         | P1-TW-2FA-X05                         | 2026-12-10-tw-2fa-code-field-name              |
+| TW-VIS-001         | P1-TW-VIS-001 (contrast, allowlisted) | 2026-12-10-tw-people-contrast                  |
+| TW-VIS-X06         | P1-TW-VIS-X06 (recorded)              | 2026-12-10-tw-people-record-axe-serious        |
 
 Medusa X04 (P1-MED-FW-X04) and X05 (P1-MED-FW-X05) are not mapped to drafts (handled elsewhere).
 

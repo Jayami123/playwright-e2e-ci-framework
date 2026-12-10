@@ -39,6 +39,6 @@ Not checked.
 
 ## Duplicate check (2026-12-10)
 
-Covered by the queries in `tw-import-submit-hidden` (same dialog layer): `import dialog submit aria-hidden` 0 results; `aria-hidden` 3 results, none on this defect.
+Covered by the queries in `2026-12-10-tw-import-submit-hidden` (same dialog layer): `import dialog submit aria-hidden` 0 results; `aria-hidden` 3 results, none on this defect.
 
 Not re-run on upstream HEAD.
