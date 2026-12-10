@@ -32,7 +32,10 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "audit:gate": "tsx scripts/audit-gate.mts"
+    "audit:gate": "tsx scripts/audit-gate.mts",
+    "allure:enrich": "tsx scripts/allure-enrich.mts",
+    "allure:generate": "allure generate --config allurerc.mjs --clean",
+    "allure:open": "allure open --config allurerc.mjs"
   },
   "dependencies": {
     "qa-portfolio-harness": "github:Jayami123/qa-portfolio-harness#v0.3.0"
