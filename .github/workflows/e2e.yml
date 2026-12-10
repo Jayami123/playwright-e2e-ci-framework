@@ -747,6 +747,12 @@ jobs:
         with:
           path: ${{ env.CAL_CHECKOUT_PATH }}/apps/web/.next
           key: ${{ runner.os }}-cal-next-${{ steps.checkout_cal.outputs.commit }}
+      - name: Fail the job because the Cal visual suite failed
+        if: ${{ !cancelled() && steps.visual.outcome == 'failure' }}
+        timeout-minutes: 11
+        run: |
+          echo "::error::Cal: visual suite failed. See the visual-failure-cal artifact (HTML report inside: playwright-report-visual-cal)."
+          exit 1
 
   documenso-self-hosted:
     name: documenso-self-hosted
@@ -1280,6 +1286,12 @@ jobs:
         with:
           path: ${{ env.DOCUMENSO_CHECKOUT_PATH }}/apps/remix/build
           key: ${{ runner.os }}-documenso-remix-${{ steps.checkout_documenso.outputs.commit }}
+      - name: Fail the job because the Documenso visual suite failed
+        if: ${{ !cancelled() && steps.visual.outcome == 'failure' }}
+        timeout-minutes: 11
+        run: |
+          echo "::error::Documenso: visual suite failed. See the visual-failure-documenso artifact (HTML report inside: playwright-report-visual-documenso)."
+          exit 1
 
   twenty-chromium:
     name: twenty-self-hosted
@@ -1677,6 +1689,12 @@ jobs:
         with:
           path: ${{ env.TWENTY_IMAGES_TAR }}
           key: ${{ runner.os }}-twenty-images-v2.44.0
+      - name: Fail the job because the Twenty visual suite failed
+        if: ${{ !cancelled() && steps.visual.outcome == 'failure' }}
+        timeout-minutes: 11
+        run: |
+          echo "::error::Twenty: visual suite failed. See the visual-failure-twenty artifact (HTML report inside: playwright-report-visual-twenty)."
+          exit 1
 
   medusa-self-hosted:
     name: medusa-self-hosted
@@ -2038,6 +2056,12 @@ jobs:
         with:
           path: ${{ env.MEDUSA_CHECKOUT_PATH }}/apps/backend/.medusa/server
           key: ${{ runner.os }}-medusa-build-${{ env.MEDUSA_REF }}-h0.2.11
+      - name: Fail the job because the Medusa visual suite failed
+        if: ${{ !cancelled() && steps.visual.outcome == 'failure' }}
+        timeout-minutes: 11
+        run: |
+          echo "::error::Medusa: visual suite failed. See the visual-failure-medusa artifact (HTML report inside: playwright-report-visual-medusa)."
+          exit 1
 
   visual:
     name: visual
