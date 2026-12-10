@@ -410,3 +410,10 @@ Config comment, commit 3, `playwright.config.ts:187`. Old text: `  // Default 1:
 
 1. **Scheduled Chromium matrix steps (follow-up).** Cal (`e2e.yml:425-441`) and Documenso (`e2e.yml:956-973`) run the same Chromium project at one worker on schedule and matrix runs. This lane leaves them unchanged (ruling 2). The owner decides when to change them.
 2. **Medusa follow-up (owner ruling needed).** Raise `medusa_self_hosted_timeout_minutes` to at least 64 in a separate change, then move Medusa to two workers (section 12.4). The files show the arithmetic (64 against 60) but not whether the owner approves the raise. The Medusa cap basis must also be settled first: the CI rule gives 11 (57 s), the local w1 mean gives 12 (69.3 s).
+
+## CI result and Documenso revert (2026-12-10)
+
+- PR runs 48567034523 and 48567039304 failed `P1-DOC-2FA-001` (UI enrol) with two workers. The first click on "Enable 2FA" landed about 0.6 s after the page load, before hydration. No setup request was sent, so the test waited for a response that never came. Label: TEST-BUG (a pre-hydration click in the page object).
+- A local attempt to guard the 2FA clicks with a re-click-until-sent helper still failed `P1-DOC-2FA-002` (sign-in response) and `P1-DOC-2FA-009` (disable dialog never opened) at two workers. The guard was not kept.
+- Documenso returns to one worker in the functional step. A suite-wide hydration wait is backlog work.
+- The Cal functional job passed at two workers in both runs, so Cal keeps `PW_WORKERS: "2"`.
