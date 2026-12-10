@@ -13,3 +13,6 @@ Thumbs.db
 test-results-*/
 blob-report-*/
 playwright-report-*/
+allure-results/
+allure-report/
+allure-history/
