@@ -147,6 +147,66 @@ test.describe("gtag stripping", () => {
     },
   );
 
+  test(
+    "removes an unterminated gtag loader to the end and keeps an unterminated app script",
+    { tag: ["@unit"] },
+    () => {
+      const loader =
+        '<body><p>x</p><script src="https://www.googletagmanager.com/gtag/js?id=U">var a = 1;';
+      const removed = stripGtagScripts(loader);
+      expect(removed.loadersRemoved).toBe(1);
+      expect(removed.html).toBe("<body><p>x</p>");
+
+      const kept = "<body><script>window.keep = 5;";
+      const unchanged = stripGtagScripts(kept);
+      expect(unchanged.loadersRemoved + unchanged.initsRemoved).toBe(0);
+      expect(unchanged.html).toBe(kept);
+    },
+  );
+
+  test("does not treat <scriptx> or <scripts> as a script element", { tag: ["@unit"] }, () => {
+    const html =
+      '<scriptx src="https://www.googletagmanager.com/gtag/js?id=Q"></scriptx>' +
+      "<scripts>window.dataLayer=[];function gtag(){}</scripts>";
+    const result = stripGtagScripts(html);
+    expect(result.loadersRemoved).toBe(0);
+    expect(result.initsRemoved).toBe(0);
+    expect(result.html).toBe(html);
+  });
+
+  test(
+    "finds an uppercase SRC attribute, single-quoted and unquoted src values",
+    { tag: ["@unit"] },
+    () => {
+      const html =
+        '<SCRIPT SRC="https://www.googletagmanager.com/gtag/js?id=U1"></SCRIPT>' +
+        "<script src='https://www.googletagmanager.com/gtag/js?id=S'></script>" +
+        "<script src=https://www.googletagmanager.com/gtag/js?id=T></script>" +
+        "<script>window.keep=6;</script>";
+      const result = stripGtagScripts(html);
+      expect(result.loadersRemoved).toBe(3);
+      expect(result.html).toBe("<script>window.keep=6;</script>");
+    },
+  );
+
+  test("a > inside a quoted attribute does not end the open tag", { tag: ["@unit"] }, () => {
+    const html =
+      '<script data-x="a>b" src="https://www.googletagmanager.com/gtag/js?id=Z"></script>' +
+      "<script>window.keep=7;</script>";
+    const result = stripGtagScripts(html);
+    expect(result.loadersRemoved).toBe(1);
+    expect(result.html).toBe("<script>window.keep=7;</script>");
+  });
+
+  test("keeps offsets right when lowercasing would change the length", { tag: ["@unit"] }, () => {
+    // "İ" lowercases to two code units; the scanner must still slice the original correctly.
+    const html =
+      '<p>İİ</p><script src="https://www.googletagmanager.com/gtag/js?id=U"></script><p>İ</p>';
+    const result = stripGtagScripts(html);
+    expect(result.loadersRemoved).toBe(1);
+    expect(result.html).toBe("<p>İİ</p><p>İ</p>");
+  });
+
   test("is idempotent", { tag: ["@unit"] }, () => {
     const html = `<head>${LOADER}${INIT}${APP}</head>`;
     const once = stripGtagScripts(html);
