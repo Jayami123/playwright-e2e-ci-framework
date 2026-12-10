@@ -47,6 +47,7 @@ The harness always runs `medusa start` in production mode, which forces `secure:
 - The first green PR run ([run 38934316725](https://github.com/Jayami123/playwright-e2e-ci-framework/actions/runs/38934316725)) supplied the numbers recorded under Timeout and Harness seed time; later runs on `main` add more.
 - X04 and X05 are expected failures ([medusa-known-issues.md](../observations/medusa-known-issues.md)). If a race stops reproducing, the unexpected pass turns the run red. Never loosen the assertion.
 - Making `e2e / medusa-self-hosted` required is a manual GitHub setting after two green runs on `main`.
+- Amendment 2026-12-10: X04 and X05 moved to P6 (P6-MED-RACE-008 and -009). The Context above is the batch 1 record and is not edited.
 - a11y findings from the probe (duplicate aria-hidden Create Product dialog, unnamed option picker, unassociated values label, unnamed order menu trigger, login error not announced, unnamed password field) are recorded in batch 2 with their own a11y tests.
 
 ## Amendment (batch 2, 2026-10-17)
