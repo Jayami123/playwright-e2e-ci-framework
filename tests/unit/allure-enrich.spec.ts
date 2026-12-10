@@ -4,6 +4,7 @@ import {
   annotationsByKeyFromPlaywrightReport,
   areaFeature,
   browserFromProject,
+  containsStrippedAttachment,
   docFileForId,
   enrichResult,
   type EnrichContext,
@@ -21,9 +22,12 @@ import {
   OBSERVATIONS_URL_PREFIX,
   parseAllureResult,
   productEpic,
+  referencedAttachmentSources,
   resolveAllureResultsDir,
   resolveSeverity,
   runtimeInfoFromEnv,
+  stripTracesAndVideos,
+  isStrippedAttachment,
   titleCaseSlug,
 } from "../../src/core/allure-enrich.js";
 
@@ -727,5 +731,91 @@ test.describe("idempotency", () => {
       "https://example.com/issues/9",
       "EXPIRED_TOKEN_DB_SEAM",
     ]);
+  });
+});
+
+test.describe("public output: traces and videos", () => {
+  const TRACE = {
+    name: "trace",
+    source: "t-attachment.zip",
+    type: "application/vnd.allure.playwright-trace",
+  };
+  const VIDEO = { name: "video", source: "v-attachment.webm", type: "video/webm" };
+  const SHOT = { name: "screenshot", source: "s-attachment.png", type: "image/png" };
+  const NOTE = { name: "error-context", source: "e-attachment.md", type: "text/markdown" };
+
+  test(
+    "classifies traces, videos and zip or video files, and keeps screenshots and text",
+    { tag: ["@unit"] },
+    () => {
+      expect(isStrippedAttachment(TRACE)).toBe(true);
+      expect(isStrippedAttachment(VIDEO)).toBe(true);
+      expect(
+        isStrippedAttachment({ name: "bundle", source: "x.zip", type: "application/zip" }),
+      ).toBe(true);
+      expect(isStrippedAttachment({ name: "clip", source: "x.mp4", type: "video/mp4" })).toBe(true);
+      expect(isStrippedAttachment({ name: "stdout", source: "o.txt", type: "text/plain" })).toBe(
+        false,
+      );
+      expect(isStrippedAttachment(SHOT)).toBe(false);
+      expect(isStrippedAttachment(NOTE)).toBe(false);
+    },
+  );
+
+  test(
+    "removes top-level, nested step and container attachments and reports their files",
+    { tag: ["@unit"] },
+    () => {
+      const doc = {
+        name: "a test",
+        status: "failed",
+        attachments: [SHOT, TRACE],
+        steps: [
+          {
+            name: "outer",
+            attachments: [VIDEO, NOTE],
+            steps: [{ name: "inner", attachments: [TRACE, SHOT], steps: [] }],
+          },
+        ],
+        befores: [{ name: "Before", attachments: [VIDEO] }],
+        afters: [{ name: "After", steps: [{ name: "deep", attachments: [TRACE] }] }],
+      };
+      const { value, removedSources } = stripTracesAndVideos(doc);
+      expect(containsStrippedAttachment(value)).toBe(false);
+      expect(value.attachments).toEqual([SHOT]);
+      expect(value.steps[0]?.attachments).toEqual([NOTE]);
+      expect(value.steps[0]?.steps[0]?.attachments).toEqual([SHOT]);
+      expect(value.befores[0]?.attachments).toEqual([]);
+      expect(value.afters[0]?.steps[0]?.attachments).toEqual([]);
+      expect([...removedSources].sort()).toEqual([
+        "t-attachment.zip",
+        "t-attachment.zip",
+        "t-attachment.zip",
+        "v-attachment.webm",
+        "v-attachment.webm",
+      ]);
+      expect(value.name).toBe("a test");
+      expect(value.status).toBe("failed");
+    },
+  );
+
+  test("is idempotent and leaves a document without traces unchanged", { tag: ["@unit"] }, () => {
+    const doc = { name: "clean", status: "passed", attachments: [SHOT, NOTE], steps: [] };
+    const once = stripTracesAndVideos(doc);
+    expect(once.value).toEqual(doc);
+    expect(once.removedSources).toEqual([]);
+    const twice = stripTracesAndVideos(once.value);
+    expect(twice.value).toEqual(once.value);
+    expect(twice.removedSources).toEqual([]);
+  });
+
+  test("references left after the scrub point only at kept files", { tag: ["@unit"] }, () => {
+    const doc = { attachments: [SHOT], steps: [{ name: "s", attachments: [TRACE, NOTE] }] };
+    const { value } = stripTracesAndVideos(doc);
+    expect([...referencedAttachmentSources(value)].sort()).toEqual([
+      "e-attachment.md",
+      "s-attachment.png",
+    ]);
+    expect(containsStrippedAttachment(doc)).toBe(true);
   });
 });

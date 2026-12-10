@@ -14,8 +14,12 @@ import {
   executorInfo,
   KNOWN_ISSUE_RULES_FILE,
   knownIssueRules,
+  containsStrippedAttachment,
   parseAllureResult,
+  PUBLIC_STRIPPED_FILE,
+  referencedAttachmentSources,
   resolveAllureResultsDir,
+  stripTracesAndVideos,
   type AllureResultFile,
   type RuntimeInfo,
   runtimeInfoFromEnv,
@@ -26,12 +30,22 @@ import { resolvePlaywrightJsonReportFile } from "../src/core/playwright-json-sum
  * Rewrites every `*-result.json` in an allure-results directory in place (labels, links, severity,
  * known issues), then writes environment.properties, executor.json and known-issue-rules.json.
  *
- * Never fails the build: missing optional inputs are reported as warnings and the rest still runs.
- * Only the safe environment variables listed in runtimeInfoFromEnv are read.
+ * Usage: allure-enrich.mts [--public] [results-dir]
+ *
+ * `--public` also removes Playwright trace and video attachments from every `*-result.json` and
+ * `*-container.json` (including nested steps), deletes their files, and deletes any stray zip, webm
+ * or mp4 left in the directory. Unlike the default mode it fails (exit 1) when a trace or video is
+ * still referenced after the scrub, so a public report is never written with one.
+ *
+ * Otherwise never fails the build: missing optional inputs are reported as warnings and the rest
+ * still runs. Only the safe environment variables listed in runtimeInfoFromEnv are read.
  */
 
+const args = process.argv.slice(2);
+const publicMode = args.includes("--public");
+const positional = args.filter((arg) => !arg.startsWith("--"));
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const resultsDir = path.resolve(root, process.argv[2] ?? resolveAllureResultsDir());
+const resultsDir = path.resolve(root, positional[0] ?? resolveAllureResultsDir());
 
 function warn(message: string): void {
   console.warn(`[allure-enrich] warning: ${message}`);
@@ -61,6 +75,30 @@ function loadPlaywrightAnnotations(): ReturnType<typeof annotationsByKeyFromPlay
     return new Map();
   }
   return annotationsByKeyFromPlaywrightReport(readJson(file));
+}
+
+/** Public mode: throws before anything is written when a trace or video is still referenced. */
+function assertNoStrippedAttachments(docs: readonly unknown[]): void {
+  if (docs.some((doc) => containsStrippedAttachment(doc))) {
+    throw new Error("public mode: a trace or video attachment is still referenced after the scrub");
+  }
+}
+
+/**
+ * Public mode: deletes the files of dropped attachments that no remaining document references, and
+ * every stray zip, webm or mp4 in the directory.
+ */
+function removePublicStrippedFiles(docs: readonly unknown[], removed: ReadonlySet<string>): void {
+  const referenced = new Set<string>();
+  for (const doc of docs) {
+    for (const source of referencedAttachmentSources(doc)) referenced.add(source);
+  }
+  for (const source of removed) {
+    if (!referenced.has(source)) fs.rmSync(path.join(resultsDir, source), { force: true });
+  }
+  for (const name of fs.readdirSync(resultsDir)) {
+    if (PUBLIC_STRIPPED_FILE.test(name)) fs.rmSync(path.join(resultsDir, name), { force: true });
+  }
 }
 
 function readGit(args: readonly string[]): string | undefined {
@@ -101,7 +139,8 @@ function main(): void {
     .filter((name) => name.endsWith("-result.json"))
     .sort();
   const enriched: AllureResultFile[] = [];
-  const enrichedFiles: [string, AllureResultFile][] = [];
+  const writes: [string, unknown][] = [];
+  const removedSources = new Set<string>();
   let skipped = 0;
   for (const name of files) {
     const file = path.join(resultsDir, name);
@@ -118,13 +157,44 @@ function main(): void {
       skipped += 1;
       continue;
     }
-    const result = enrichResult(parsed, ctx);
+    let result = enrichResult(parsed, ctx);
     enriched.push(result);
-    enrichedFiles.push([file, result]);
+    if (publicMode) {
+      const scrubbed = stripTracesAndVideos(result);
+      result = scrubbed.value;
+      for (const source of scrubbed.removedSources) removedSources.add(source);
+    }
+    writes.push([file, result]);
   }
 
-  for (const [file, result] of enrichedFiles) {
-    fs.writeFileSync(file, JSON.stringify(result));
+  if (publicMode) {
+    for (const name of fs.readdirSync(resultsDir).filter((n) => n.endsWith("-container.json"))) {
+      const file = path.join(resultsDir, name);
+      let container: Record<string, unknown>;
+      try {
+        container = readJson(file) as Record<string, unknown>;
+      } catch {
+        warn(`${name} is not valid JSON; skipped`);
+        skipped += 1;
+        continue;
+      }
+      const scrubbed = stripTracesAndVideos(container);
+      for (const source of scrubbed.removedSources) removedSources.add(source);
+      writes.push([file, scrubbed.value]);
+    }
+  }
+
+  if (publicMode) {
+    assertNoStrippedAttachments(writes.map(([, doc]) => doc));
+  }
+  for (const [file, doc] of writes) {
+    fs.writeFileSync(file, JSON.stringify(doc));
+  }
+  if (publicMode) {
+    removePublicStrippedFiles(
+      writes.map(([, doc]) => doc),
+      removedSources,
+    );
   }
 
   fs.writeFileSync(
@@ -163,7 +233,9 @@ function main(): void {
   console.log(
     `[allure-enrich] ${resultsDir}: ${Object.entries(summary)
       .map(([key, value]) => `${key}=${String(value)}`)
-      .join(" ")} skipped=${String(skipped)} projects=${projects.join(",")}`,
+      .join(
+        " ",
+      )} skipped=${String(skipped)} projects=${projects.join(",")}${publicMode ? " public=true" : ""}`,
   );
 }
 

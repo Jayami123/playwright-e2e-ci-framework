@@ -801,3 +801,114 @@ export function parseAllureResult(raw: unknown): AllureResultFile | undefined {
     ...(typeof raw.description === "string" ? { description: raw.description } : {}),
   };
 }
+
+/**
+ * Public output (`--public`). Playwright traces and videos are not published to GitHub Pages: they
+ * can carry cookies, request bodies and typed input. Screenshots, Markdown and text attachments stay,
+ * because the Playwright HTML report already publishes them.
+ */
+const TRACE_ATTACHMENT_NAME = "trace";
+const VIDEO_ATTACHMENT_NAME = "video";
+const TRACE_ATTACHMENT_TYPE = "application/vnd.allure.playwright-trace";
+const ZIP_ATTACHMENT_TYPE = "application/zip";
+const VIDEO_ATTACHMENT_TYPE = /^video\//iu;
+const ARCHIVE_OR_VIDEO_SOURCE = /\.(zip|webm|mp4)$/iu;
+/** Files in the results directory that are never published in public mode, referenced or not. */
+export const PUBLIC_STRIPPED_FILE = /\.(zip|webm|mp4)$/iu;
+
+/** An attachment entry as allure-playwright writes it (`name`, `source`, `type`). */
+export interface AllureAttachment {
+  readonly name?: unknown;
+  readonly source?: unknown;
+  readonly type?: unknown;
+}
+
+/** Pure. True for Playwright traces and videos (and any zip or video file), which public output drops. */
+export function isStrippedAttachment(attachment: AllureAttachment): boolean {
+  const name = typeof attachment.name === "string" ? attachment.name : "";
+  const type = typeof attachment.type === "string" ? attachment.type : "";
+  const source = typeof attachment.source === "string" ? attachment.source : "";
+  return (
+    name === TRACE_ATTACHMENT_NAME ||
+    name === VIDEO_ATTACHMENT_NAME ||
+    type === TRACE_ATTACHMENT_TYPE ||
+    type === ZIP_ATTACHMENT_TYPE ||
+    VIDEO_ATTACHMENT_TYPE.test(type) ||
+    ARCHIVE_OR_VIDEO_SOURCE.test(source)
+  );
+}
+
+export interface PublicScrubResult<T> {
+  /** The document without trace and video attachments, at any depth (steps, befores, afters). */
+  readonly value: T;
+  /** Attachment `source` file names that were dropped. They may still be referenced elsewhere. */
+  readonly removedSources: readonly string[];
+}
+
+/**
+ * Pure. Removes trace and video attachments from an `*-result.json` or `*-container.json` document,
+ * at every depth: the top-level `attachments`, each step's `attachments`, nested `steps`, and the
+ * container `befores` and `afters`. Every other field is kept. Idempotent.
+ */
+export function stripTracesAndVideos<T extends Record<string, unknown>>(
+  document: T,
+): PublicScrubResult<T> {
+  const removedSources: string[] = [];
+  const value = scrubNode(document, removedSources) as T;
+  return { value, removedSources };
+}
+
+function scrubNode(node: Record<string, unknown>, removed: string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "attachments" && Array.isArray(value)) {
+      out[key] = value.filter((entry: unknown) => {
+        if (!isRecord(entry)) return true;
+        if (!isStrippedAttachment(entry)) return true;
+        if (typeof entry.source === "string") removed.push(entry.source);
+        return false;
+      });
+    } else if (Array.isArray(value)) {
+      out[key] = value.map((entry: unknown) =>
+        isRecord(entry) ? scrubNode(entry, removed) : entry,
+      );
+    } else if (isRecord(value)) {
+      out[key] = scrubNode(value, removed);
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+/** Pure. Every attachment `source` a document still references, at any depth. */
+export function referencedAttachmentSources(document: unknown): Set<string> {
+  const sources = new Set<string>();
+  const visit = (node: unknown): void => {
+    if (Array.isArray(node)) {
+      for (const entry of node) visit(entry);
+      return;
+    }
+    if (!isRecord(node)) return;
+    if (Array.isArray(node.attachments)) {
+      for (const entry of node.attachments) {
+        if (isRecord(entry) && typeof entry.source === "string") sources.add(entry.source);
+      }
+    }
+    for (const value of Object.values(node)) visit(value);
+  };
+  visit(document);
+  return sources;
+}
+
+/** Pure. True when any attachment in the document is one that public output must not contain. */
+export function containsStrippedAttachment(document: unknown): boolean {
+  if (Array.isArray(document)) return document.some((entry) => containsStrippedAttachment(entry));
+  if (!isRecord(document)) return false;
+  if (Array.isArray(document.attachments)) {
+    if (document.attachments.some((entry) => isRecord(entry) && isStrippedAttachment(entry))) {
+      return true;
+    }
+  }
+  return Object.values(document).some((value) => containsStrippedAttachment(value));
+}
