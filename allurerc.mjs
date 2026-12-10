@@ -82,7 +82,9 @@ export default {
     },
   ],
   resolutions: {
-    knownIssuesPath: "allure-history/known-issues.json",
+    // Written by `allure generate` from the current run's known-issue results, never read back. It sits
+    // in the results directory, not in allure-history/, so it is not part of the persisted history.
+    knownIssuesPath: `${RESULTS_DIR}/known-issues.json`,
     // Known-issue ids are observation or bug ids. The template searches the repo for the id, which
     // finds the docs/observations file that names it. Per-test links point at the file directly.
     links: {
