@@ -12,6 +12,9 @@ export default tseslint.config(
       "test-results/**",
       "blob-report/**",
       ".auth/**",
+      "allure-results/**",
+      "allure-report/**",
+      "allure-history/**",
     ],
   },
   eslint.configs.recommended,
@@ -48,8 +51,9 @@ export default tseslint.config(
     rules: { "@typescript-eslint/explicit-function-return-type": "off" },
   },
   {
-    files: ["eslint.config.js"],
+    files: ["eslint.config.js", "allurerc.mjs"],
     extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { console: "readonly", process: "readonly" } },
   },
   prettier,
 );
