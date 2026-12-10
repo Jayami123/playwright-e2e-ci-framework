@@ -186,7 +186,9 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   failOnFlakyTests: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
-  // Default 1: CAL_WEB_MODE=dev webpack serializes compiles; extra workers time out CSRF.
+  // Default 1 stays for CAL_WEB_MODE=dev (webpack serializes compiles; extra workers time out CSRF)
+  // and for projects not measured at 2 (visual, documenso-rate-limit). CI sets PW_WORKERS per
+  // functional suite step in .github/workflows/e2e.yml.
   workers: parsePositiveInt(process.env.PW_WORKERS, 1),
   reporter: process.env.CI
     ? ([

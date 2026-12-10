@@ -408,8 +408,10 @@ jobs:
 
       - name: Run Cal E2E suite
         if: ${{ !inputs.run_browser_matrix && !inputs.visual_only }}
+        timeout-minutes: 16
         working-directory: ${{ env.P1_WORKING_DIRECTORY }}
         env:
+          PW_WORKERS: "2"
           CAL_E2E_BASE_URL: ${{ env.CAL_E2E_LOCAL_BASE_URL }}
           CAL_BASE_URL: ${{ env.CAL_E2E_LOCAL_BASE_URL }}
           CAL_E2E_EMAIL: ${{ env.CAL_DEFAULT_E2E_EMAIL }}
@@ -958,6 +960,7 @@ jobs:
         if: >-
           ${{ !inputs.documenso_probe_only && !inputs.run_browser_matrix && !inputs.visual_only
           && steps.documenso_up_bypass.outcome == 'success' }}
+        timeout-minutes: 12
         working-directory: ${{ env.P1_WORKING_DIRECTORY }}
         env:
           P1_PLAYWRIGHT_HARNESS: "0"
