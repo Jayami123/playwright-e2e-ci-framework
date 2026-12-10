@@ -463,6 +463,15 @@ jobs:
             echo "No blob report to merge for chromium."
           fi
 
+      # Nightly and browser-matrix blobs on main feed the nightly/ site (pages-build).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && inputs.run_browser_matrix && github.ref == 'refs/heads/main' }}
+        with:
+          name: blob-nightly-cal-chromium
+          path: ${{ env.P1_WORKING_DIRECTORY }}/blob-report-chromium
+          if-no-files-found: ignore
+          retention-days: 3
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ inputs.run_browser_matrix && !cancelled() }}
         with:
@@ -519,6 +528,14 @@ jobs:
           else
             echo "No blob report to merge for firefox."
           fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && inputs.run_browser_matrix && github.ref == 'refs/heads/main' }}
+        with:
+          name: blob-nightly-cal-firefox
+          path: ${{ env.P1_WORKING_DIRECTORY }}/blob-report-firefox
+          if-no-files-found: ignore
+          retention-days: 3
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ inputs.run_browser_matrix && !cancelled() }}
@@ -994,6 +1011,14 @@ jobs:
           fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && !inputs.documenso_probe_only && steps.documenso_up_bypass.outcome == 'success' && inputs.run_browser_matrix && github.ref == 'refs/heads/main' }}
+        with:
+          name: blob-nightly-documenso-chromium
+          path: ${{ env.P1_WORKING_DIRECTORY }}/blob-report-documenso-chromium
+          if-no-files-found: ignore
+          retention-days: 3
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: >-
           ${{ !inputs.documenso_probe_only && inputs.run_browser_matrix
           && !cancelled() && steps.documenso_up_bypass.outcome == 'success' }}
@@ -1055,6 +1080,14 @@ jobs:
           else
             echo "No blob report to merge for documenso-firefox."
           fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && !inputs.documenso_probe_only && steps.documenso_up_bypass.outcome == 'success' && inputs.run_browser_matrix && github.ref == 'refs/heads/main' }}
+        with:
+          name: blob-nightly-documenso-firefox
+          path: ${{ env.P1_WORKING_DIRECTORY }}/blob-report-documenso-firefox
+          if-no-files-found: ignore
+          retention-days: 3
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: >-
@@ -1450,6 +1483,14 @@ jobs:
             fi
           fi
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.twenty_up.outcome == 'success' && inputs.run_browser_matrix && github.ref == 'refs/heads/main' }}
+        with:
+          name: blob-nightly-twenty-chromium
+          path: ${{ env.P1_WORKING_DIRECTORY }}/blob-report-twenty-chromium
+          if-no-files-found: ignore
+          retention-days: 3
+
       - name: Seed Twenty for visual only
         if: ${{ steps.twenty_up.outcome == 'success' && inputs.visual_only }}
         working-directory: ${{ env.P1_WORKING_DIRECTORY }}
@@ -1821,6 +1862,14 @@ jobs:
           else
             echo "No blob report to merge (tests may have failed before reporters ran)."
           fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.medusa_up.outcome == 'success' && inputs.run_browser_matrix && github.ref == 'refs/heads/main' }}
+        with:
+          name: blob-nightly-medusa-chromium
+          path: ${{ env.P1_WORKING_DIRECTORY }}/blob-report-medusa-chromium
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Seed Medusa for visual only
         if: ${{ steps.medusa_up.outcome == 'success' && inputs.visual_only }}
