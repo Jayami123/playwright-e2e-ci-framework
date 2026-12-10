@@ -4,12 +4,12 @@ QA engineer with 4 years in industry, open to remote roles and contract work.
 
 This repository is the end-to-end UI testing part of my QA portfolio. Most automated UI suites click through the main path and confirm each page loads. That catches a broken button. It rarely catches the bug a customer reports in launch week, like an order that is canceled and fulfilled at the same time, or a login code that works twice. I write tests aimed at the spots where those bugs live. Two people acting at once. Security codes. Time zones and daylight saving. File imports. Screen readers, other languages and right-to-left layouts. How each page looks on a phone, a tablet and a desktop.
 
-To prove the method carries over, I pointed the same approach at four open-source products that have nothing in common. Medusa is an online store, Cal.com is a booking tool, Documenso handles e-signatures and Twenty is a CRM. Across 184 browser test declarations in the end-to-end specs I wrote 32 known-defect tests (`test.fail`) that pin product bugs. If your product has sign-in, checkout, scheduling or shared records, I can test it the same way.
+To prove the method carries over, I pointed the same approach at four open-source products that have nothing in common. Medusa is an online store, Cal.com is a booking tool, Documenso handles e-signatures and Twenty is a CRM. Across 180 browser test declarations in the end-to-end specs I wrote 30 known-defect tests (`test.fail`) that pin product bugs. If your product has sign-in, checkout, scheduling or shared records, I can test it the same way.
 
 ## What that looks like in practice
 
 - **One-time login codes worked a second time.** This happened on three of the four products, which weakens the two-factor sign-in meant to stop account takeover.
-- **An order ended up canceled and fulfilled at once.** On Medusa, a cancel and a fulfillment sent together both went through. I repeat the race on 10 fresh orders every run so one lucky timing can't hide it.
+- **An order ended up canceled and fulfilled at once.** On Medusa, a cancel and a fulfillment sent together both went through. My concurrency test suite repeats the race many times per run, so one lucky timing can't hide it.
 - **A new contact counted but never shown.** On Twenty, a record added by a teammate raised the list count to 2 while the list still showed one row, in 17 of 17 tries.
 - **A login page that froze.** On Twenty, the sign-in form never appeared on about 1 in 100 page loads, and up to 4.5% when two browsers loaded it in parallel.
 - **A signing page stuck on a spinner.** On Documenso, when the document request never answered, the signer saw a loading spinner for at least 60 seconds with no error message.
