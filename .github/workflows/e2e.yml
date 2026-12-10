@@ -1870,6 +1870,7 @@ jobs:
           set -euo pipefail
           case "$VISUAL_MODE" in test|update) ;; *) echo "::error::bad visual_mode $VISUAL_MODE"; exit 1 ;; esac
           npm run "visual:${VISUAL_MODE}" -- --product=medusa --output=test-results-visual
+          echo "negative proof: forcing the Medusa visual step to fail"; exit 1
       - name: Merge visual HTML report (medusa)
         if: ${{ !cancelled() && steps.visual.outcome != 'skipped' && steps.visual.outcome != '' }}
         working-directory: ${{ env.P1_WORKING_DIRECTORY }}
