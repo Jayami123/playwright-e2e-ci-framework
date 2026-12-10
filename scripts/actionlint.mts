@@ -1,3 +1,5 @@
+// Windows tar: zip/tar extraction uses %SystemRoot%\System32\tar.exe on win32 (bsdtar), as in
+// Jayami123/k6-load-concurrency-suite scripts/actionlint.mts tarExecutable(). Git Bash's GNU tar reads "D:" as a remote host.
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -5,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pipeline } from "node:stream/promises";
+import { tarExecutable } from "../src/support/actionlint/tar-executable.js";
 
 const ACTIONLINT_VERSION = "1.7.12";
 const CHECKSUMS_URL = `https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_checksums.txt`;
@@ -132,8 +135,9 @@ async function extractArchive(
   destDir: string,
 ): Promise<void> {
   await mkdir(destDir, { recursive: true });
+  const tar = tarExecutable(process.platform, process.env.SystemRoot);
   if (asset.ext === "zip") {
-    const result = spawnSync("tar", ["-xf", archivePath, "-C", destDir, asset.archiveMember], {
+    const result = spawnSync(tar, ["-xf", archivePath, "-C", destDir, asset.archiveMember], {
       cwd: repoRoot,
       stdio: "inherit",
     });
@@ -142,7 +146,7 @@ async function extractArchive(
     }
     return;
   }
-  const result = spawnSync("tar", ["-xzf", archivePath, "-C", destDir, asset.archiveMember], {
+  const result = spawnSync(tar, ["-xzf", archivePath, "-C", destDir, asset.archiveMember], {
     cwd: repoRoot,
     stdio: "inherit",
   });
