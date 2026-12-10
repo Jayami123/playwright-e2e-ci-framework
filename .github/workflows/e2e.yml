@@ -963,7 +963,6 @@ jobs:
         timeout-minutes: 12
         working-directory: ${{ env.P1_WORKING_DIRECTORY }}
         env:
-          PW_WORKERS: "2"
           P1_PLAYWRIGHT_HARNESS: "0"
           DOCUMENSO_BASE_URL: ${{ env.DOCUMENSO_E2E_LISTEN_URL }}
           DOCUMENSO_PUBLIC_URL: ${{ env.DOCUMENSO_E2E_PUBLIC_URL }}
