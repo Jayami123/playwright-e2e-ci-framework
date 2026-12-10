@@ -32,7 +32,10 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "audit:gate": "tsx scripts/audit-gate.mts"
+    "audit:gate": "tsx scripts/audit-gate.mts",
+    "allure:enrich": "tsx scripts/allure-enrich.mts",
+    "allure:generate": "allure generate --config allurerc.mjs --clean",
+    "allure:open": "allure open --config allurerc.mjs"
   },
   "dependencies": {
     "qa-portfolio-harness": "github:Jayami123/qa-portfolio-harness#v0.3.0"
@@ -44,6 +47,8 @@
     "@types/bcryptjs": "^2.4.2",
     "@types/node": "^22",
     "@types/pg": "^8.23.1",
+    "allure": "3.34.1",
+    "allure-playwright": "3.16.0",
     "bcryptjs": "2.4.3",
     "dotenv": "^16",
     "eslint": "^9.36.0",

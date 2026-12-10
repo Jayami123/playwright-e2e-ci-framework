@@ -21,7 +21,7 @@ Every test runs on GitHub's servers on each change and every night, against fres
 
 ## Next step
 
-- **To see how it works,** read [how the framework works](docs/FRAMEWORK.md), open the [public test report](https://jayami123.github.io/playwright-e2e-ci-framework/) or read the [bug write-ups](docs/observations/) with the evidence behind each number.
+- **To see how it works,** read [how the framework works](docs/FRAMEWORK.md), open the [public test report](https://jayami123.github.io/playwright-e2e-ci-framework/) or the [Allure report](https://jayami123.github.io/playwright-e2e-ci-framework/allure/) with its trends, or read the [bug write-ups](docs/observations/) with the evidence behind each number.
 - **To talk about a role,** I'm open to remote QA roles.
 - **To get your product tested,** I take contract work for startups before a launch or a major release.
 
