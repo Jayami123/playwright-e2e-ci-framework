@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-10
+- See also: [ADR 0020](0020-nightly-report-on-pages.md) for the nightly report under `nightly/`, and for how each Pages build keeps the other report. The steps below describe the main variant.
 
 ## Context
 
@@ -22,7 +23,7 @@ The Playwright HTML report is the public view of every run, but it has no trends
   1. `allure-enrich --public` removes Playwright trace and video attachments (`.zip`, `.webm`, `.mp4`, and the `trace` and `video` names) from results and containers, at any depth, deletes their files, and fails if one is still referenced. Screenshots, Markdown and text attachments stay, because the Playwright report already publishes them.
   2. `prepare-pages-report.mts` removes the Google Tag Manager loader script and the inline `gtag` init from every Allure HTML page, then fails if any file in the site still contains `googletagmanager` or `gtag(`, or if a trace, video or zip remains.
   3. `scan-report-secrets.mts` scans the whole site, which includes `allure/`, before anything is uploaded.
-  4. Only the scrubbed `playwright-report/allure` tree is uploaded as the `allure-report` artifact (14 days) and deployed.
+  4. Only the scrubbed `site/allure` tree is uploaded as the `allure-report` artifact (14 days). The whole `site/` is deployed as the Pages artifact (ADR 0020).
 
 ## Alternatives
 
