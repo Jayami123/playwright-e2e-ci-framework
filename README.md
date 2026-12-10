@@ -6,6 +6,8 @@ This repository is the end-to-end UI testing part of my QA portfolio. Most autom
 
 To prove the method carries over, I pointed the same approach at four open-source products that have nothing in common. Medusa is an online store, Cal.com is a booking tool, Documenso handles e-signatures and Twenty is a CRM. Across 184 browser test declarations in the end-to-end specs I wrote 32 known-defect tests (`test.fail`) that pin product bugs. If your product has sign-in, checkout, scheduling or shared records, I can test it the same way.
 
+**Live test reports:** [Allure report](https://jayami123.github.io/playwright-e2e-ci-framework/allure/) (trends, severity, failure categories and known bugs) · [Playwright HTML report](https://jayami123.github.io/playwright-e2e-ci-framework/). Both update on every push to `main`.
+
 ## What that looks like in practice
 
 - **One-time login codes worked a second time.** This happened on three of the four products, which weakens the two-factor sign-in meant to stop account takeover.
