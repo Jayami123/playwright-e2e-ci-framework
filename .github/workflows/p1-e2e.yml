@@ -147,14 +147,29 @@ jobs:
 
   # Prerequisite (repo admin, once): Settings -> Pages -> Build and deployment -> Source "GitHub Actions".
   # Without it deploy-pages fails with "Pages site not found" on every push to main.
+  #
+  # One site, two reports. A push to main publishes the main report at the site root. A nightly run
+  # (schedule, or a manual run with browser_matrix) publishes the nightly report under nightly/. Each
+  # build restores the site of the last successful pages-build and replaces only the part it owns, so the
+  # other report survives. The site is the same either way, so one build must run at a time.
   pages-build:
     name: pages-build
     needs: e2e
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.browser_matrix)) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    # One build at a time: each run restores the site and downloads the history that the previous deploy
+    # published, so two overlapping builds would race on the same files and history.
+    concurrency:
+      group: pages-build
+      cancel-in-progress: false
     permissions:
       contents: read
+      # Lists previous runs and downloads their Pages artifact (scripts/restore-pages-site.mts).
+      actions: read
+    env:
+      P1_REPORT_VARIANT: ${{ github.event_name == 'push' && 'main' || 'nightly' }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -164,18 +179,72 @@ jobs:
         with:
           pattern: blob-*
           path: all-blobs
-          merge-multiple: true
-      - name: Merge, scrub and scan the report
+          merge-multiple: false
+      - name: Collect blob reports
+        run: |
+          set -euo pipefail
+          # Every zip needs a unique name: a flat copy would otherwise keep only one of two reports that
+          # share a name. Jobs with a report id name their zip after it, and the others after their
+          # project filter, so this should not fire. It fails loudly if that ever changes.
+          duplicates="$(find all-blobs -type f -name '*.zip' -printf '%f\n' | sort | uniq -d)"
+          if [ -n "$duplicates" ]; then
+            echo "::error::duplicate blob report names: $(echo "$duplicates" | tr '\n' ' ')"
+            exit 1
+          fi
+          mkdir -p blob-reports
+          find all-blobs -type f -name '*.zip' -exec cp {} blob-reports/ \;
+      - name: Restore the published site
+        # Keeps the other report: main replaces the root and keeps nightly/, nightly replaces nightly/ and
+        # keeps the root. Never fails the build (see scripts/restore-pages-site.mts).
+        run: |
+          set -euo pipefail
+          npx tsx scripts/restore-pages-site.mts restore "$P1_REPORT_VARIANT" site
+      - name: Merge blob reports
         run: |
           set -euo pipefail
           mkdir -p test-results
-          npx playwright merge-reports --config playwright.merge.config.ts ./all-blobs
-          npx tsx scripts/prepare-pages-report.mts playwright-report
-          npx tsx scripts/scan-report-secrets.mts playwright-report test-results/results.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR=report-build npx playwright merge-reports --config playwright.merge.config.ts ./blob-reports
+      - name: Fetch the published Allure history
+        # Download problems start an empty history for this run instead of failing the deploy.
+        env:
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          set -euo pipefail
+          owner="$(printf '%s' "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')"
+          P1_PAGES_URL="https://${owner}.github.io/${REPO_NAME}/" \
+            npx tsx scripts/allure-history.mts fetch allure-history/history.jsonl --variant "$P1_REPORT_VARIANT"
+      - name: Generate the public Allure report
+        run: |
+          set -euo pipefail
+          npx tsx scripts/allure-enrich.mts --public allure-results
+          npm run allure:generate
+          mkdir -p report-build/allure/history
+          cp -r allure-report/. report-build/allure/
+          cp allure-history/history.jsonl report-build/allure/history/history.jsonl
+      - name: Place this report in the site
+        run: |
+          set -euo pipefail
+          npx tsx scripts/restore-pages-site.mts place "$P1_REPORT_VARIANT" report-build site
+          rm -rf report-build
+      - name: Scrub and scan the site
+        # The whole site, including the restored part, so a restored page can never bypass the checks.
+        run: |
+          set -euo pipefail
+          npx tsx scripts/prepare-pages-report.mts site
+          npx tsx scripts/scan-report-secrets.mts site test-results/results.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: allure-report
+          path: ${{ env.P1_REPORT_VARIANT == 'main' && 'site/allure' || 'site/nightly/allure' }}
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           name: github-pages-${{ github.run_attempt }}
-          path: playwright-report
+          path: site
+          # Long enough for the other report's next run to restore this site (see restore above).
+          retention-days: 30
 
   pages-deploy:
     name: pages-deploy

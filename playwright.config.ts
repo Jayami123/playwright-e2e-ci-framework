@@ -3,6 +3,7 @@ import { normalizeBaseUrl, parsePositiveInt } from "./src/core/config.js";
 import { argvForProjectSelection, selectedProjects } from "./src/core/projects.js";
 import {
   resolvePlaywrightBlobReportDir,
+  resolvePlaywrightBlobReportFile,
   resolvePlaywrightJsonReportFile,
   resolvePlaywrightJUnitReportFile,
 } from "./src/core/playwright-json-summary.js";
@@ -152,6 +153,7 @@ const twentyChromeUse = {
 const jsonReportFile = resolvePlaywrightJsonReportFile();
 const junitReportFile = resolvePlaywrightJUnitReportFile();
 const blobReportDir = resolvePlaywrightBlobReportDir();
+const blobReportFile = resolvePlaywrightBlobReportFile();
 
 function visualProject(name: VisualProjectName): Project {
   return {
@@ -188,7 +190,13 @@ export default defineConfig({
   workers: parsePositiveInt(process.env.PW_WORKERS, 1),
   reporter: process.env.CI
     ? ([
-        ["blob", { outputDir: blobReportDir }],
+        [
+          "blob",
+          {
+            outputDir: blobReportDir,
+            ...(blobReportFile === undefined ? {} : { fileName: blobReportFile }),
+          },
+        ],
         ["github"],
         ["list"],
         ["junit", { outputFile: junitReportFile }],
