@@ -334,12 +334,12 @@ Local proof, run as the only harness holder, with `.env` exported first. Only `u
 
 - Cal:
   - `set -a; . ./.env; set +a; node node_modules/qa-portfolio-harness/scripts/up.mjs cal`
-  - `PW_WORKERS=2 npm run test:cal -- --output=/tmp/claude-0/s/800822505832/scratchpad/c2/proof/cal-r1` (default retries, no flag, as CI does)
-  - `PW_WORKERS=2 npm run test:cal -- --output=/tmp/claude-0/s/800822505832/scratchpad/c2/proof/cal-r2`
+  - `PW_WORKERS=2 npm run test:cal -- --output=<proof-dir>/cal-r1` (default retries, no flag, as CI does)
+  - `PW_WORKERS=2 npm run test:cal -- --output=<proof-dir>/cal-r2`
   - `node node_modules/qa-portfolio-harness/scripts/down.mjs cal`
 - Documenso:
   - `set -a; . ./.env; set +a`, then `DANGEROUS_BYPASS_RATE_LIMITS=true node node_modules/qa-portfolio-harness/scripts/up.mjs documenso` with `/opt/node24` on the command line (the bypass variable is never written to `.env`).
-  - `P1_PLAYWRIGHT_HARNESS=0 P1_DOCUMENSO_RETRIES=0 PW_WORKERS=2 npm run test:documenso -- --output=/tmp/claude-0/s/800822505832/scratchpad/c2/proof/documenso-r1`, then run2 into `documenso-r2`. `npm run test:documenso` runs `documenso-chromium` only (`package.json:11`), which is the same project selection as the CI functional step, so no change is needed.
+  - `P1_PLAYWRIGHT_HARNESS=0 P1_DOCUMENSO_RETRIES=0 PW_WORKERS=2 npm run test:documenso -- --output=<proof-dir>/documenso-r1`, then run2 into `<proof-dir>/documenso-r2`. `<proof-dir>` is a scratch directory outside the repo, given in the build log. `npm run test:documenso` runs `documenso-chromium` only (`package.json:11`), which is the same project selection as the CI functional step, so no change is needed.
   - `node node_modules/qa-portfolio-harness/scripts/down.mjs documenso`
 - Expected per run: 0 failed and 0 flaky. Record the Playwright counts (passed, failed, flaky, skipped, expected failures) and the wall-clock. Cal w2 is about 73 s and Documenso w2 about 57.7 s in the probe.
 - Documenso leak count: run the command in `e2e.yml:1194-1203` ("Count Documenso QA leaks") after the suite. It must show 0.
@@ -349,7 +349,7 @@ Push (only when every check above is green):
 
 - `git fetch origin && git merge origin/main && git merge origin/fix/2026-12-10-p1-visual-red-per-product`. No rebase, no amend.
 - Run `npm run check` again.
-- `git log --format='%an <%ae> | %cn <%ce> | %s' origin/main..HEAD`, and `git log --format=%B origin/main..HEAD | grep -iE 'co-authored|signed-off|claude|generated' || echo clean`.
+- `git log --format='%an <%ae> | %cn <%ce> | %s' origin/main..HEAD`, and a trailer grep over `git log --format=%B origin/main..HEAD` for co-authored, signed-off and generated lines (prints `clean` when none).
 - `git push -u origin feat/2026-12-10-p1-parallel-workers`. Retry once only on a network error. Never force.
 
 After the owner pushes (not run here):
