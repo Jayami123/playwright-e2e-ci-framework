@@ -72,6 +72,81 @@ test.describe("gtag stripping", () => {
     expect(result.html).toBe("<script>var a = 1;</script><script>var b = 2;</script>");
   });
 
+  test(
+    "removes a loader and an init whose closing tags carry whitespace or case changes",
+    { tag: ["@unit"] },
+    () => {
+      const loader = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-1" ></script >`;
+      const upper = `<SCRIPT src="https://www.googletagmanager.com/gtag/js?id=G-2"></SCRIPT>`;
+      const init =
+        "<script>window.dataLayer=[];function gtag(){dataLayer.push(arguments)}</script >";
+      const initUpper = "<SCRIPT>window.dataLayer=[];function gtag(){}</SCRIPT\t>";
+      const html = `<head>${loader}${upper}${init}${initUpper}<script>window.keep=1;</script></head>`;
+      const result = stripGtagScripts(html);
+      expect(result.loadersRemoved).toBe(2);
+      expect(result.initsRemoved).toBe(2);
+      expect(result.html).toBe("<head><script>window.keep=1;</script></head>");
+      expect(analyticsHits(result.html)).toEqual([]);
+    },
+  );
+
+  test(
+    "removes a loader and init whose closing tag has an attribute-like suffix",
+    { tag: ["@unit"] },
+    () => {
+      const html =
+        '<script src="https://www.googletagmanager.com/gtag/js?id=G-3"></script foo="bar">' +
+        "<script>window.dataLayer=[];function gtag(){}</script data-x>" +
+        "<script>window.keep=2;</script>";
+      const result = stripGtagScripts(html);
+      expect(result.loadersRemoved).toBe(1);
+      expect(result.initsRemoved).toBe(1);
+      expect(result.html).toBe("<script>window.keep=2;</script>");
+    },
+  );
+
+  test(
+    "removes a loader that a removal rebuilds from a split tag (fixpoint)",
+    { tag: ["@unit"] },
+    () => {
+      const html =
+        '<scr<script src="https://www.googletagmanager.com/gtag/js?id=X"></script>ipt src="https://www.googletagmanager.com/gtag/js?id=Y"></script>' +
+        "<script>window.keep=3;</script>";
+      const result = stripGtagScripts(html);
+      expect(result.loadersRemoved).toBe(2);
+      expect(result.html).toBe("<script>window.keep=3;</script>");
+      expect(analyticsHits(result.html)).toEqual([]);
+    },
+  );
+
+  test(
+    "removes an init that a removal rebuilds from a split tag (fixpoint)",
+    { tag: ["@unit"] },
+    () => {
+      const html =
+        "<scr<script>window.dataLayer=[];function gtag(){}</script>ipt>window.dataLayer=[];function gtag(){}</script>" +
+        "<script>window.keep=4;</script>";
+      const result = stripGtagScripts(html);
+      expect(result.initsRemoved).toBe(2);
+      expect(result.html).toBe("<script>window.keep=4;</script>");
+    },
+  );
+
+  test(
+    "leaves non-gtag scripts byte for byte, including ones with script-like text",
+    { tag: ["@unit"] },
+    () => {
+      const kept =
+        '<script type="application/json">{"a":"<\\/script >"}</script >\n' +
+        '<script src="app.js?x=1" defer></SCRIPT >\n' +
+        '<script src="https://example.com/analytics.js"></script>';
+      const result = stripGtagScripts(`<head>${kept}</head>`);
+      expect(result.loadersRemoved).toBe(0);
+      expect(result.initsRemoved).toBe(0);
+      expect(result.html).toBe(`<head>${kept}</head>`);
+    },
+  );
+
   test("is idempotent", { tag: ["@unit"] }, () => {
     const html = `<head>${LOADER}${INIT}${APP}</head>`;
     const once = stripGtagScripts(html);
