@@ -6,7 +6,12 @@ This repository is the end-to-end UI testing part of my QA portfolio. Most autom
 
 To prove the method carries over, I pointed the same approach at four open-source products that have nothing in common. Medusa is an online store, Cal.com is a booking tool, Documenso handles e-signatures and Twenty is a CRM. Across 184 browser test declarations in the end-to-end specs I wrote 32 known-defect tests (`test.fail`) that pin product bugs. If your product has sign-in, checkout, scheduling or shared records, I can test it the same way.
 
-**Live test reports:** [Allure report](https://jayami123.github.io/playwright-e2e-ci-framework/allure/) (trends, severity, failure categories and known bugs) · [Playwright HTML report](https://jayami123.github.io/playwright-e2e-ci-framework/). Both update on every push to `main`. The nightly run publishes its own pair under [`nightly/`](https://jayami123.github.io/playwright-e2e-ci-framework/nightly/) (Chromium and Firefox): [Allure report](https://jayami123.github.io/playwright-e2e-ci-framework/nightly/allure/) with its own trend, and the [Playwright HTML report](https://jayami123.github.io/playwright-e2e-ci-framework/nightly/).
+**Live test reports:**
+
+- [Allure report](https://jayami123.github.io/playwright-e2e-ci-framework/allure/): trends, severity, failure categories and known bugs. Updates on every push to `main`.
+- [Playwright HTML report](https://jayami123.github.io/playwright-e2e-ci-framework/): updates on every push to `main`.
+- [Nightly Allure report](https://jayami123.github.io/playwright-e2e-ci-framework/nightly/allure/): Chromium and Firefox, with its own trend.
+- [Nightly Playwright HTML report](https://jayami123.github.io/playwright-e2e-ci-framework/nightly/): Chromium and Firefox.
 
 ## What that looks like in practice
 
