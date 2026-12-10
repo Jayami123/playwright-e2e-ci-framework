@@ -3,8 +3,8 @@ export const PLAYWRIGHT_JUNIT_REPORT_FILE = "test-results/junit.xml";
 
 const P1_PW_REPORT_ID_ENV = "P1_PW_REPORT_ID";
 
-function playwrightReportSuffix(): string | undefined {
-  const raw = process.env[P1_PW_REPORT_ID_ENV];
+function playwrightReportSuffix(env: EnvLike = process.env): string | undefined {
+  const raw = env[P1_PW_REPORT_ID_ENV];
   if (raw === undefined) {
     return undefined;
   }
@@ -25,6 +25,22 @@ export function resolvePlaywrightJUnitReportFile(): string {
 export function resolvePlaywrightBlobReportDir(): string {
   const suffix = playwrightReportSuffix();
   return suffix === undefined ? "blob-report" : `blob-report-${suffix}`;
+}
+
+type EnvLike = Readonly<Record<string, string | undefined>>;
+
+/**
+ * The blob zip file name for this job, or undefined to keep Playwright's default. Playwright names an
+ * unfiltered run `report.zip` and a `--project` run `report-<project>.zip`, so jobs that share those
+ * filters would write the same name, and an artifact merge keeps only one of them. A job that sets
+ * `P1_PW_REPORT_ID` gets `report-<id>.zip`, unique per job and browser like its blob directory.
+ */
+export function resolvePlaywrightBlobReportFile(env: EnvLike = process.env): string | undefined {
+  const suffix = playwrightReportSuffix(env);
+  if (suffix === undefined) {
+    return undefined;
+  }
+  return `report-${suffix.replace(/[^A-Za-z0-9._-]+/gu, "-")}.zip`;
 }
 
 export interface PlaywrightJobSummaryFormatOptions {

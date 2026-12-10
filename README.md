@@ -6,6 +6,8 @@ This repository is the end-to-end UI testing part of my QA portfolio. Most autom
 
 To prove the method carries over, I pointed the same approach at four open-source products that have nothing in common. Medusa is an online store, Cal.com is a booking tool, Documenso handles e-signatures and Twenty is a CRM. Across 184 browser test declarations in the end-to-end specs I wrote 32 known-defect tests (`test.fail`) that pin product bugs. If your product has sign-in, checkout, scheduling or shared records, I can test it the same way.
 
+**Live test reports:** [Allure report](https://jayami123.github.io/playwright-e2e-ci-framework/allure/) (trends, severity, failure categories and known bugs) · [Playwright HTML report](https://jayami123.github.io/playwright-e2e-ci-framework/). Both update on every push to `main`. The nightly run publishes its own pair under [`nightly/`](https://jayami123.github.io/playwright-e2e-ci-framework/nightly/) (Chromium and Firefox): [Allure report](https://jayami123.github.io/playwright-e2e-ci-framework/nightly/allure/) with its own trend, and the [Playwright HTML report](https://jayami123.github.io/playwright-e2e-ci-framework/nightly/).
+
 ## What that looks like in practice
 
 - **One-time login codes worked a second time.** This happened on three of the four products, which weakens the two-factor sign-in meant to stop account takeover.
@@ -21,7 +23,7 @@ Every test runs on GitHub's servers on each change and every night, against fres
 
 ## Next step
 
-- **To see how it works,** read [how the framework works](docs/FRAMEWORK.md), open the [public test report](https://jayami123.github.io/playwright-e2e-ci-framework/) or read the [bug write-ups](docs/observations/) with the evidence behind each number.
+- **To see how it works,** read [how the framework works](docs/FRAMEWORK.md), open the [public test report](https://jayami123.github.io/playwright-e2e-ci-framework/) or the [Allure report](https://jayami123.github.io/playwright-e2e-ci-framework/allure/) with its trends, or read the [bug write-ups](docs/observations/) with the evidence behind each number.
 - **To talk about a role,** I'm open to remote QA roles.
 - **To get your product tested,** I take contract work for startups before a launch or a major release.
 
