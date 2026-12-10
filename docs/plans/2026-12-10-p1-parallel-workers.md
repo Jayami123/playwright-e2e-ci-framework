@@ -342,7 +342,9 @@ Local proof, run as the only harness holder, with `.env` exported first. Only `u
   - `P1_PLAYWRIGHT_HARNESS=0 P1_DOCUMENSO_RETRIES=0 PW_WORKERS=2 npm run test:documenso -- --output=<proof-dir>/documenso-r1`, then run2 into `<proof-dir>/documenso-r2`. `<proof-dir>` is a scratch directory outside the repo, given in the build log. `npm run test:documenso` runs `documenso-chromium` only (`package.json:11`), which is the same project selection as the CI functional step, so no change is needed.
   - `node node_modules/qa-portfolio-harness/scripts/down.mjs documenso`
 - Expected per run: 0 failed and 0 flaky. Record the Playwright counts (passed, failed, flaky, skipped, expected failures) and the wall-clock. Cal w2 is about 73 s and Documenso w2 about 57.7 s in the probe.
-- Documenso leak count: run the command in `e2e.yml:1194-1203` ("Count Documenso QA leaks") after the suite. It must show 0.
+- Documenso leak count: run the command in `e2e.yml:1194-1203` ("Count Documenso QA leaks") after the suite. Pass condition: the gate exits 0, with every QA-owned counter (users, qaEnvelopes, qaRecipients, passkeys, rateLimitRows, orphan organisation and team counts) at 0, and the orphan meta and data counts at or below `DOCUMENSO_ORPHAN_DOCUMENT_STORAGE_CEILING` (100, `scripts/count-documenso-qa-leaks.mts:12`) in CI, where every job starts from a fresh DB.
+- Local leak result (2026-12-10): all QA-owned counters 0; orphanDocumentMeta 121 and orphanDocumentData 154 are over the ceiling. Local runs accumulate these in a persistent DB (known product leftover P7-OBS-DOC-FW-005; 126 before the proof runs, 154 after, about 14 per suite run). Labelled ENVIRONMENT, not a blocker. The local DB is not reset or swept in this lane; that is on the backlog.
+- Retries in the local proof: 0, because the `CI` variable is unset locally, so the config default applies. The CI retry setting (2 with `failOnFlakyTests`) was not reproduced locally.
 - If any run has an unexpected failure or a flaky test: do not push. Report it with its artifacts (the output directory) and stop.
 
 Push (only when every check above is green):
